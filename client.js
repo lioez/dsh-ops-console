@@ -419,6 +419,7 @@ window.__ModuleLoader__.load({
           cloudflareNotInstalledHint: 'npm install -g wrangler',
           cloudflareNotAuthenticated: 'wrangler 已安装但尚未登录。登录后才能读取 Pages 项目。',
           cloudflareNotAuthenticatedHint: 'wrangler login',
+          cloudflareTokenHint: 'Wrangler OAuth 会过期，插件无法在后台替你完成浏览器授权。想长期免登录：创建 Cloudflare API Token（Cloudflare Pages: Read），在启动 DSH 的环境里设置 CLOUDFLARE_API_TOKEN；插件不读取或保存该 Token。',
           installStep: '先在终端运行上面的安装命令。',
           loginStep: '安装完成后，在终端运行上面的登录命令。',
           authStep: '按提示在浏览器完成授权。',
@@ -863,6 +864,7 @@ window.__ModuleLoader__.load({
           cloudflareNotInstalledHint: 'npm install -g wrangler',
           cloudflareNotAuthenticated: 'Wrangler is installed but not signed in. Sign in to read Pages projects.',
           cloudflareNotAuthenticatedHint: 'wrangler login',
+          cloudflareTokenHint: 'Wrangler OAuth expires, and the plugin cannot complete the browser login for you in the background. For long-lived access, create a Cloudflare API token (Cloudflare Pages: Read) and set CLOUDFLARE_API_TOKEN in the environment that starts DSH; the plugin does not read or store the token.',
           installStep: 'Run the install command above in a terminal.',
           loginStep: 'After installing, run the login command above in a terminal.',
           authStep: 'Complete the authorization in the browser.',
@@ -3137,6 +3139,7 @@ window.__ModuleLoader__.load({
             h('code', { className: 'ops-code ops-help-command', title: props.code }, props.code),
             h(CopyButton, { value: props.code, label: t('common.copy') }))
           : null,
+        props.note ? h('p', { className: 'ops-form-hint' }, props.note) : null,
         props.steps && props.steps.length > 0
           ? h('ol', { className: 'ops-onboarding-steps' },
             props.steps.map((step, index) => h('li', { key: index }, step)))
@@ -3155,6 +3158,7 @@ window.__ModuleLoader__.load({
       const { t } = useI18n();
       const prefix = props.kind === 'github' ? 'github' : 'cloudflare';
       const refreshKey = prefix + '.refresh';
+      const tokenNote = prefix === 'cloudflare' ? t('platforms.cloudflareTokenHint') : '';
       const busy = props.ops && props.ops.isBusy(refreshKey);
       const refresh = () => {
         if (!props.ops) return;
@@ -3171,6 +3175,7 @@ window.__ModuleLoader__.load({
           actionLabel: t('platforms.installedRetry'),
           onAction: refresh,
           busy,
+          note: tokenNote,
         });
       }
       if (props.state === 'not-authenticated') {
@@ -3181,6 +3186,7 @@ window.__ModuleLoader__.load({
           actionLabel: t('platforms.loggedInRetry'),
           onAction: refresh,
           busy,
+          note: tokenNote,
         });
       }
       if (props.state === 'error') {
@@ -3189,6 +3195,7 @@ window.__ModuleLoader__.load({
           actionLabel: t('platforms.retryCheck'),
           onAction: refresh,
           busy,
+          note: tokenNote,
         });
       }
       if (props.state === 'checking') {

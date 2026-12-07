@@ -54,7 +54,10 @@ Refresh the Web GUI after installation. The entry appears in the left sidebar as
 - **GitHub**: `gh` installed and signed in (`gh auth login`).
 - **Cloudflare**: `wrangler` installed and signed in (`wrangler login`), with
   access to your Pages projects. v1 covers Pages only; use the dashboard for
-  Zones/DNS/Workers.
+  Zones/DNS/Workers. Wrangler OAuth expires and the plugin cannot complete the
+  browser sign-in in the background; for unattended use, create a Cloudflare API
+  token (Cloudflare Pages: Read) and set `CLOUDFLARE_API_TOKEN` in the
+  environment that starts DSH. The plugin never reads or stores the token.
 - **SSH**: key-based or ssh-agent login should work non-interactively. The
   plugin does not read `~/.ssh/config`; `ssh` resolves it. A password can be
   entered for one manual check and is never stored. Host-key verification is

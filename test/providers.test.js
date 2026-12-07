@@ -128,6 +128,20 @@ test('Cloudflare detection and account selection', async () => {
   })
   assert.equal(signedOut.state, 'not-authenticated')
   assert.match(signedOut.error.hint, /wrangler login/u)
+
+  const expired = await detectCloudflare({
+    run: fakeRun({
+      '--version': result('4.164.0\n'),
+      whoami: result('', {
+        ok: false,
+        stderr: 'Not logged in. Your auth token has expired and could not be refreshed, and the environment is non-interactive. Run `wrangler login` or set CLOUDFLARE_API_TOKEN.',
+      }),
+    }),
+  })
+  assert.equal(expired.state, 'not-authenticated')
+  assert.equal(expired.error.code, 'auth_expired')
+  assert.match(expired.error.message, /过期/u)
+  assert.match(expired.error.hint, /wrangler login/u)
 })
 
 test('Cloudflare Pages project and deployment output is parsed', () => {

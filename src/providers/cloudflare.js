@@ -14,8 +14,10 @@ import { commandFailure, extractJson, runCli } from '../cli.js'
 
 /** Hint when wrangler is missing. */
 export const CLOUDFLARE_INSTALL_HINT = '安装 Wrangler（npm install -g wrangler）后重新检测。'
-/** Hint when wrangler is present but signed out. */
-export const CLOUDFLARE_AUTH_HINT = '在终端运行 `wrangler login`，完成后回到运维台点“重新检测”。'
+/** Hint when wrangler is present but signed out or its OAuth token expired. */
+export const CLOUDFLARE_AUTH_HINT = '在终端运行 `wrangler login`，完成浏览器授权后回到运维台点「我已登录，重新检测」。'
+/** Long-lived alternative to Wrangler OAuth. */
+export const CLOUDFLARE_TOKEN_HINT = '想长期免登录：创建 Cloudflare API Token（Cloudflare Pages: Read），在启动 DSH 的环境里设置 CLOUDFLARE_API_TOKEN；插件不读取或保存该 Token。'
 
 /**
  * @param {unknown} value
@@ -39,6 +41,18 @@ function cfError(result, fallback = 'Cloudflare 检测失败') {
     message: commandFailure(result, fallback),
     hint: '确认 wrangler 已登录，且当前账号有 Pages 权限。',
   }
+}
+
+/**
+ * Wrangler OAuth tokens expire. When the refresh token is also gone, wrangler
+ * reports it as a failed whoami rather than `{ loggedIn: false }`; treat that
+ * as signed-out so the UI can offer the login command instead of a dead error.
+ * @param {object} result
+ * @returns {boolean}
+ */
+function isAuthFailure(result) {
+  const haystack = `${result?.stderr ?? ''}\n${result?.stdout ?? ''}\n${result?.error ?? ''}`
+  return /not logged in|auth(?:entication)? token|expired|could not be refreshed|CLOUDFLARE_API_TOKEN|wrangler login/i.test(haystack)
 }
 
 /**
@@ -74,6 +88,20 @@ export async function detectCloudflare(options = {}) {
   const whoami = await run('wrangler', ['whoami', '--json'], { timeoutMs: 20_000, signal: options.signal, cwd: options.cwd })
   const parsed = extractJson(whoami.stdout)
   if (!whoami.ok || !parsed) {
+    if (isAuthFailure(whoami)) {
+      return {
+        state: 'not-authenticated',
+        account: null,
+        accounts: [],
+        permissionsCount: 0,
+        version,
+        error: {
+          code: 'auth_expired',
+          message: 'Cloudflare 登录已过期或尚未登录',
+          hint: CLOUDFLARE_AUTH_HINT,
+        },
+      }
+    }
     return {
       state: 'error',
       account: null,

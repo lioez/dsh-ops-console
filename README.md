@@ -41,7 +41,7 @@ plugin_manager install_bundle → target: /absolute/path/to/dsh-ops-console
 ## 前置条件
 
 - **GitHub**：`gh` 已安装并登录（`gh auth login`），账号至少能读取你要监听的仓库。
-- **Cloudflare**：`wrangler` 已安装并登录（`wrangler login`），账号有 Pages 读取权限。v1 只展示 Pages 项目/部署；Zones、DNS、Workers 请走 Dashboard。
+- **Cloudflare**：`wrangler` 已安装并登录（`wrangler login`），账号有 Pages 读取权限。v1 只展示 Pages 项目/部署；Zones、DNS、Workers 请走 Dashboard。Wrangler 的 OAuth 登录会过期，插件无法在后台替你完成浏览器授权；需要长期免登录时，创建 Cloudflare API Token（Cloudflare Pages: Read），在启动 DSH 的环境中设置 `CLOUDFLARE_API_TOKEN`。插件不读取或保存该 Token。
 - **SSH**：本机有 `ssh`，目标主机可用密钥或 ssh-agent **非交互**登录。插件不收集密码，不会自动接受未知 host key；第一次连接请在终端完成并确认指纹。
 - **网站检测**：无需 API key。Globalping 允许匿名使用，但有每小时额度；额度不足时本轮只做本机检测，并在界面里标明。
 

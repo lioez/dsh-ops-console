@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-07
+
+- Detect an expired Wrangler OAuth token (reported as a failed `whoami` rather than `loggedIn: false`) and show the actionable sign-in guide instead of a generic error.
+- Added guidance for a long-lived Cloudflare API token (`Cloudflare Pages: Read` + `CLOUDFLARE_API_TOKEN`) for unattended use; the plugin never stores the token.
+
 ## 0.3.0 — 2026-11-17
 
 - Added actionable GitHub and Cloudflare onboarding: install command, login command with copy button, three-step guide, and a re-check button after signing in.
